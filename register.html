@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GB SRSB Vivaha Seva: Registration</title>
+<style>
+  :root { --ink:#2A2118; --muted:#6b5744; --maroon:#58111A; --saffron:#C05621; --line:#ecdfc6; --cream:#FBF4E6; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--cream); color: var(--ink); margin: 0; padding: 1.5rem 1rem; }
+  main { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 1.5rem; color: var(--maroon); margin: .2rem 0 1rem; }
+  .tabs { display: flex; gap: .5rem; margin-bottom: 1rem; }
+  .tabs button { flex: 1; padding: .6rem; border: 1px solid var(--line); background: #fff; border-radius: 8px; cursor: pointer; font: inherit; }
+  .tabs button.on { background: var(--maroon); color: #fff; border-color: var(--maroon); }
+  section { display: none; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem; }
+  section.on { display: block; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  label { display: block; font-weight: 600; margin: .9rem 0 .3rem; font-size: .92rem; }
+  input, select, textarea { width: 100%; padding: .6rem; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
+  .check { display: flex; gap: .6rem; align-items: flex-start; font-weight: 400; margin-top: 1rem; }
+  .check input { width: auto; margin-top: .3rem; }
+  button.primary { margin-top: 1rem; background: var(--maroon); color: #fff; border: 0; padding: .7rem 1.2rem; border-radius: 8px; font: inherit; cursor: pointer; }
+  button.primary:disabled, button.small:disabled { opacity: .5; cursor: default; }
+  button.small { background: #fff; color: var(--saffron); border: 1px solid var(--saffron); padding: .4rem .8rem; border-radius: 8px; font: inherit; cursor: pointer; margin-top: .5rem; }
+  .msg { margin-top: 1rem; padding: .8rem; border-radius: 8px; display: none; }
+  .msg.ok { display: block; background: #dcfce7; color: #166534; }
+  .msg.err { display: block; background: #fee2e2; color: #991b1b; }
+  .code { font-family: ui-monospace, monospace; font-size: 1.15rem; letter-spacing: .15em; background: #fff7ed; padding: .3rem .6rem; border-radius: 6px; }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 1rem; margin-top: .8rem; }
+  .card p { margin: .3rem 0; color: var(--muted); }
+  .note { font-size: .85rem; color: var(--muted); }
+  .privacy { font-size: .85rem; color: var(--muted); background: #faf6ee; padding: .7rem; border-radius: 8px; margin-top: 1rem; }
+  @media (max-width: 480px) { .row2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>GB SRSB Vivaha Seva</h1>
+
+  <div class="tabs">
+    <button id="tabReg" class="on" type="button">Register</button>
+    <button id="tabMine" type="button">My profile</button>
+  </div>
+
+  <!-- REGISTER -->
+  <section id="secReg" class="on">
+    <form id="regForm" novalidate>
+      <label for="gender">I am</label>
+      <select id="gender" name="gender" required>
+        <option value="">Select…</option>
+        <option value="Bride">Bride (female)</option>
+        <option value="Groom">Groom (male)</option>
+      </select>
+
+      <div class="row2">
+        <div>
+          <label for="firstName">First name</label>
+          <input id="firstName" name="firstName" required autocomplete="given-name" />
+        </div>
+        <div>
+          <label for="lastName">Last name</label>
+          <input id="lastName" name="lastName" autocomplete="family-name" />
+        </div>
+      </div>
+
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" required autocomplete="email" />
+
+      <label for="phone">WhatsApp / phone</label>
+      <input id="phone" name="phone" type="tel" autocomplete="tel" />
+
+      <label for="yob">Year of birth</label>
+      <input id="yob" name="yob" type="number" required />
+      <p id="bandPreview" class="note"></p>
+
+      <label for="aboutMe">About you <span class="note">(optional, up to 500 characters)</span></label>
+      <textarea id="aboutMe" name="aboutMe" rows="4" maxlength="500"></textarea>
+
+      <label class="check">
+        <input type="checkbox" id="consent" name="consent" />
+        <span>I consent to direct contact sharing. If the administrator introduces me to a mutual match, my name, email and phone number may be shared with that person. If left unticked, I can still register, but I will not be introduced.</span>
+      </label>
+
+      <p class="privacy">Your details are used only to run this service. Contact details are never shown on the public listing and are shared only as described above.</p>
+
+      <button class="primary" type="submit">Submit registration</button>
+    </form>
+    <div id="regMsg" class="msg"></div>
+  </section>
+
+  <!-- MY PROFILE -->
+  <section id="secMine">
+    <form id="codeForm" novalidate>
+      <label for="code">Your access code</label>
+      <input id="code" name="code" autocomplete="off" placeholder="10 characters from your activation email" />
+      <button class="primary" type="submit">Open my profile</button>
+    </form>
+    <div id="mineMsg" class="msg"></div>
+    <div id="browse"></div>
+  </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBD2mCBO-mJxmRHzyNWisHM33vcjJLLOqM",
+  authDomain: "gbsrs-matrimony.firebaseapp.com",
+  projectId: "gbsrs-matrimony",
+  storageBucket: "gbsrs-matrimony.firebasestorage.app",
+  messagingSenderId: "621267127755",
+  appId: "1:621267127755:web:077f4f839d45f87c903a4e"
+};
+const EMAILJS = {
+  publicKey: "AP_ePIvp9leppxaYn",
+  serviceId: "service_kddq0iu",
+  templates: {
+    adminAlert: "PASTE_TEMPLATE_ID_ADMIN_ALERT",
+    activated: "PASTE_TEMPLATE_ID_ACTIVATED",
+    interest: "PASTE_TEMPLATE_ID_INTEREST",
+    intro: "PASTE_TEMPLATE_ID_INTRO"
+  }
+};
+const ADMIN_EMAIL = "matrimony@gb-srsbrundavan.org";
+
+firebase.initializeApp(FIREBASE_CONFIG);
+const db = firebase.firestore();
+const TS = () => firebase.firestore.FieldValue.serverTimestamp();
+emailjs.init({ publicKey: EMAILJS.publicKey });
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const currentYear = new Date().getFullYear();
+
+function ageBand(age) {
+  if (age < 21) return null;
+  if (age <= 25) return "21-25";
+  if (age <= 30) return "26-30";
+  if (age <= 35) return "31-35";
+  if (age <= 40) return "36-40";
+  if (age <= 45) return "41-45";
+  return "46+";
+}
+
+function makeCode() {
+  const alpha = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const bytes = new Uint32Array(10);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, b => alpha[b % alpha.length]).join("");
+}
+
+function showMsg(el, type, text) { el.className = "msg " + type; el.textContent = text; }
+function clearMsg(el) { el.className = "msg"; el.textContent = ""; }
+
+/* Tabs */
+const tabs = {
+  reg:  [document.getElementById("tabReg"),  document.getElementById("secReg")],
+  mine: [document.getElementById("tabMine"), document.getElementById("secMine")]
+};
+function showTab(name) {
+  for (const k in tabs) {
+    tabs[k][0].classList.toggle("on", k === name);
+    tabs[k][1].classList.toggle("on", k === name);
+  }
+}
+tabs.reg[0].onclick = () => showTab("reg");
+tabs.mine[0].onclick = () => showTab("mine");
+
+/* Year of birth limits and live age band */
+const yobInput = document.getElementById("yob");
+yobInput.min = 1900;
+yobInput.max = currentYear - 21;
+yobInput.addEventListener("input", () => {
+  const yob = parseInt(yobInput.value, 10);
+  const band = yob ? ageBand(currentYear - yob) : null;
+  document.getElementById("bandPreview").textContent =
+    !yob ? "" : band ? `Age band: ${band}` : "Registration is open to people aged 21 and over.";
+});
+
+/* Registration: writes to the existing profiles collection as pending */
+document.getElementById("regForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target;
+  const msg = document.getElementById("regMsg");
+  const btn = f.querySelector("button[type=submit]");
+  clearMsg(msg);
+
+  const gender = f.gender.value;
+  const firstName = f.firstName.value.trim();
+  const lastName = f.lastName.value.trim();
+  const email = f.email.value.trim();
+  const phone = f.phone.value.trim();
+  const aboutMe = f.aboutMe.value.trim();
+  const yob = parseInt(f.yob.value, 10);
+  const band = yob ? ageBand(currentYear - yob) : null;
+
+  if (!gender) return showMsg(msg, "err", "Please select bride or groom.");
+  if (!firstName || !email) return showMsg(msg, "err", "Please enter your first name and email.");
+  if (!band) return showMsg(msg, "err", "Registration is open to people aged 21 and over. Please check your year of birth.");
+
+  const consent = f.consent.checked ? "Y" : "N";
+  btn.disabled = true;
+
+  try {
+    const id = db.collection("profiles").doc().id;
+    const code = makeCode();
+    const batch = db.batch();
+    batch.set(db.collection("profiles").doc(id), {
+      registeredBy: "Self",
+      gender,
+      candidateFirstName: firstName,
+      candidateLastName: lastName,
+      email,
+      whatsapp: phone,
+      yearOfBirth: yob,
+      ageBand: band,
+      aboutMe,
+      consentDirectContact: consent,
+      status: "pending",
+      needsReview: false,
+      accessCode: code,
+      createdAt: TS()
+    });
+    batch.set(db.collection("access_codes").doc(code), {
+      profileId: id, firstName, status: "pending"
+    });
+    await batch.commit();
+
+    // Email 1: admin alert. Non-blocking.
+    emailjs.send(EMAILJS.serviceId, EMAILJS.templates.adminAlert, {
+      to_email: ADMIN_EMAIL,
+      registrant_id: id,
+      name: `${firstName} ${lastName}`.trim(),
+      gender,
+      email,
+      phone: phone || "not given",
+      age_band: band,
+      consent,
+      submitted_at: new Date().toLocaleString("en-GB")
+    }).catch(err => console.warn("Admin alert failed", err));
+
+    f.reset();
+    document.getElementById("bandPreview").textContent = "";
+    msg.className = "msg ok";
+    msg.innerHTML = `Thank you, ${esc(firstName)}. Your registration has been received and is awaiting approval. ` +
+      `Your access code is <span class="code">${code}</span>. Please keep it safe. You will also receive it by email once your profile is activated.`;
+  } catch (err) {
+    console.error(err);
+    showMsg(msg, "err", "Sorry, something went wrong. Please try again.");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+/* My profile and express interest */
+let me = null; // { code, profileId, firstName, status }
+
+document.getElementById("codeForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = document.getElementById("mineMsg");
+  const code = e.target.code.value.trim().toUpperCase();
+  clearMsg(msg);
+  document.getElementById("browse").innerHTML = "";
+  if (!code) return showMsg(msg, "err", "Please enter your access code.");
+
+  try {
+    const snap = await db.collection("access_codes").doc(code).get();
+    if (!snap.exists) return showMsg(msg, "err", "That access code was not recognised.");
+    me = { code, ...snap.data() };
+    if (me.status !== "active") {
+      return showMsg(msg, "ok", `Hello ${me.firstName}. Your profile is awaiting approval. You will receive an email once it is live.`);
+    }
+    showMsg(msg, "ok", `Hello ${me.firstName}. Your profile is active. Browse profiles below and express interest where you would like to be introduced.`);
+    await loadBrowse();
+  } catch (err) {
+    console.error(err);
+    showMsg(msg, "err", "Sorry, something went wrong. Please try again.");
+  }
+});
+
+async function loadBrowse() {
+  const box = document.getElementById("browse");
+  const snap = await db.collection("public_profiles").limit(200).get();
+  const list = snap.docs.filter(d => d.id !== me.profileId);
+  if (!list.length) { box.innerHTML = `<p class="note">No other profiles are listed yet.</p>`; return; }
+  box.innerHTML = list.map(d => {
+    const p = d.data();
+    return `<div class="card">
+      <strong>${esc(p.firstName)}</strong>
+      <p>${esc(p.gender)} · Age band: ${esc(p.ageBand)}</p>
+      ${p.aboutMe ? `<p>${esc(p.aboutMe)}</p>` : ""}
+      <button class="small" type="button" data-to="${esc(d.id)}">Express interest</button>
+    </div>`;
+  }).join("");
+}
+
+document.getElementById("browse").addEventListener("click", async e => {
+  const btn = e.target.closest("button[data-to]");
+  if (!btn || !me) return;
+  btn.disabled = true;
+  try {
+    // Doc id "from_to" means the same interest cannot be recorded twice.
+    await db.collection("interests").doc(`${me.profileId}_${btn.dataset.to}`).set({
+      fromId: me.profileId,
+      toId: btn.dataset.to,
+      status: "sent",
+      notified: false,
+      createdAt: TS()
+    });
+    btn.textContent = "Interest sent";
+  } catch (err) {
+    btn.textContent = "Already sent";
+  }
+});
+</script>
+</body>
+</html>
