@@ -8,19 +8,23 @@
   :root { --ink:#2A2118; --muted:#6b5744; --maroon:#58111A; --saffron:#C05621; --line:#ecdfc6; --cream:#FBF4E6; }
   * { box-sizing: border-box; }
   body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--cream); color: var(--ink); margin: 0; padding: 1.5rem 1rem; }
-  main { max-width: 640px; margin: 0 auto; }
+  main { max-width: 720px; margin: 0 auto; }
   h1 { font-size: 1.5rem; color: var(--maroon); margin: .2rem 0 1rem; }
   .tabs { display: flex; gap: .5rem; margin-bottom: 1rem; }
   .tabs button { flex: 1; padding: .6rem; border: 1px solid var(--line); background: #fff; border-radius: 8px; cursor: pointer; font: inherit; }
   .tabs button.on { background: var(--maroon); color: #fff; border-color: var(--maroon); }
   section { display: none; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem; }
   section.on { display: block; }
-  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
-  label { display: block; font-weight: 600; margin: .9rem 0 .3rem; font-size: .92rem; }
-  input, select, textarea { width: 100%; padding: .6rem; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
-  .check { display: flex; gap: .6rem; align-items: flex-start; font-weight: 400; margin-top: 1rem; }
+  h2.sec { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--saffron); margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h2.sec:first-child { margin-top: 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem 1rem; }
+  .grid .full { grid-column: 1 / -1; }
+  label { display: block; font-weight: 600; font-size: .88rem; margin-bottom: .25rem; }
+  .req { color: var(--maroon); }
+  input, select, textarea { width: 100%; padding: .55rem; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
+  .check { display: flex; gap: .6rem; align-items: flex-start; font-weight: 400; margin-top: .5rem; }
   .check input { width: auto; margin-top: .3rem; }
-  button.primary { margin-top: 1rem; background: var(--maroon); color: #fff; border: 0; padding: .7rem 1.2rem; border-radius: 8px; font: inherit; cursor: pointer; }
+  button.primary { margin-top: 1.2rem; background: var(--maroon); color: #fff; border: 0; padding: .7rem 1.2rem; border-radius: 8px; font: inherit; cursor: pointer; }
   button.primary:disabled, button.small:disabled { opacity: .5; cursor: default; }
   button.small { background: #fff; color: var(--saffron); border: 1px solid var(--saffron); padding: .4rem .8rem; border-radius: 8px; font: inherit; cursor: pointer; margin-top: .5rem; }
   .msg { margin-top: 1rem; padding: .8rem; border-radius: 8px; display: none; }
@@ -31,7 +35,8 @@
   .card p { margin: .3rem 0; color: var(--muted); }
   .note { font-size: .85rem; color: var(--muted); }
   .privacy { font-size: .85rem; color: var(--muted); background: #faf6ee; padding: .7rem; border-radius: 8px; margin-top: 1rem; }
-  @media (max-width: 480px) { .row2 { grid-template-columns: 1fr; } }
+  .hidden { display: none !important; }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -45,44 +50,17 @@
 
   <!-- REGISTER -->
   <section id="secReg" class="on">
+    <p class="note">Please complete the whole form. It is the candidate's profile, which is checked by the administrator before it goes live. Fields marked <span class="req">*</span> are required.</p>
     <form id="regForm" novalidate>
-      <label for="gender">I am</label>
-      <select id="gender" name="gender" required>
-        <option value="">Select…</option>
-        <option value="Bride">Bride (female)</option>
-        <option value="Groom">Groom (male)</option>
-      </select>
+      <div id="formSections"></div>
 
-      <div class="row2">
-        <div>
-          <label for="firstName">First name</label>
-          <input id="firstName" name="firstName" required autocomplete="given-name" />
-        </div>
-        <div>
-          <label for="lastName">Last name</label>
-          <input id="lastName" name="lastName" autocomplete="family-name" />
-        </div>
-      </div>
-
-      <label for="email">Email</label>
-      <input id="email" name="email" type="email" required autocomplete="email" />
-
-      <label for="phone">WhatsApp / phone</label>
-      <input id="phone" name="phone" type="tel" autocomplete="tel" />
-
-      <label for="yob">Year of birth</label>
-      <input id="yob" name="yob" type="number" required />
-      <p id="bandPreview" class="note"></p>
-
-      <label for="aboutMe">About you <span class="note">(optional, up to 500 characters)</span></label>
-      <textarea id="aboutMe" name="aboutMe" rows="4" maxlength="500"></textarea>
-
+      <h2 class="sec">Consent</h2>
       <label class="check">
-        <input type="checkbox" id="consent" name="consent" />
+        <input type="checkbox" id="consent" />
         <span>I consent to direct contact sharing. If the administrator introduces me to a mutual match, my name, email and phone number may be shared with that person. If left unticked, I can still register, but I will not be introduced.</span>
       </label>
 
-      <p class="privacy">Your details are used only to run this service. Contact details are never shown on the public listing and are shared only as described above.</p>
+      <p class="privacy">Your details are used only to run this service. Contact details are never shown on the public listing, and the full profile is shared only as described above.</p>
 
       <button class="primary" type="submit">Submit registration</button>
     </form>
@@ -97,7 +75,7 @@
       <p>When you find someone you would like to be introduced to, click <em>Express interest</em>. That person is told that someone is interested, but not who. If they also express interest in you, the administrator will email you both with each other's contact details, as long as you have both agreed to share them.</p>
     </div>
     <form id="codeForm" novalidate>
-      <label for="code">Your access code</label>
+      <label for="code" style="margin-top:.9rem">Your access code</label>
       <input id="code" name="code" autocomplete="off" placeholder="10 characters from your activation email" />
       <button class="primary" type="submit">Sign in</button>
     </form>
@@ -118,12 +96,9 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "621267127755",
   appId: "1:621267127755:web:077f4f839d45f87c903a4e"
 };
-const EMAILJS = {
-  publicKey: "AP_ePIvp9leppxaYn",
-  serviceId: "service_kddq0iu",
-  templateId: "template_8mp61li"
-};
+const EMAILJS = { publicKey: "AP_ePIvp9leppxaYn", serviceId: "service_kddq0iu", templateId: "template_8mp61li" };
 const ADMIN_EMAIL = "matrimony@gb-srsbrundavan.org";
+const PORTAL_URL = "https://gbsrsbrundavan.github.io/gbsrsb-matrimony/register.html";
 
 firebase.initializeApp(FIREBASE_CONFIG);
 const db = firebase.firestore();
@@ -133,9 +108,138 @@ const sendMail = (to, subject, message) =>
   emailjs.send(EMAILJS.serviceId, EMAILJS.templateId, { to_email: to, subject, message });
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-const currentYear = new Date().getFullYear();
 
-function ageBand(age) {
+/* ---------- Form definition (mirrors Phase 1 Add New Profile) ---------- */
+const T = (id, label, extra = {}) => ({ id, label, type: "text", ...extra });
+const S = (id, label, options, extra = {}) => ({ id, label, type: "select", options, ...extra });
+const N = (id, label, extra = {}) => ({ id, label, type: "number", ...extra });
+
+const SECTIONS = [
+  { title: "Registration details", fields: [
+    S("registeredBy", "Who is filling this in?", ["Self", "Parent", "Sibling", "Other"], { required: true }),
+    T("registrantName", "Name of the person filling this in", { showIfNotSelf: true, required: true }),
+    T("registrantContact", "Their phone number", { type: "tel", showIfNotSelf: true, required: true }),
+    S("preferredContact", "Preferred contact method", ["", "WhatsApp", "Email", "Either"]),
+  ]},
+  { title: "Candidate identity", fields: [
+    S("gender", "Bride or groom", ["", "Bride", "Groom"], { required: true }),
+    S("title", "Title", ["", "Mr", "Mrs", "Ms", "Miss", "Dr", "Prof", "Shri", "Smt", "Kum"]),
+    T("candidateFirstName", "First name", { required: true }),
+    T("candidateLastName", "Last name"),
+    T("dob", "Date of birth", { type: "date", required: true }),
+    T("timeOfBirth", "Time of birth", { placeholder: "e.g. 11:20 AM" }),
+    T("placeOfBirth", "Place of birth", { placeholder: "e.g. Bangalore" }),
+  ]},
+  { title: "Contact", fields: [
+    T("email", "Email (sign-in code and messages go here)", { type: "email", required: true, full: true }),
+    T("whatsapp", "WhatsApp number", { type: "tel" }),
+  ]},
+  { title: "Community, religion and language", fields: [
+    T("religion", "Religion", { placeholder: "e.g. Hindu" }),
+    T("community", "Community / caste", { placeholder: "e.g. Madhwa Brahmin" }),
+    T("subSect", "Sub-sect", { placeholder: "e.g. Uttaradi Mutt" }),
+    T("gotra", "Gotra"),
+    T("nakshatra", "Nakshatra"),
+    T("rashi", "Rashi"),
+    T("gana", "Gana", { placeholder: "e.g. Manusha" }),
+    T("nadi", "Nadi", { placeholder: "e.g. Madhya" }),
+    T("mutt", "Mutt", { placeholder: "e.g. Rayar Mutt" }),
+    T("motherTongue", "Mother tongue", { placeholder: "e.g. Kannada" }),
+    T("nativePlace", "Native place", { placeholder: "e.g. Tumakuru, Karnataka" }),
+    T("languages", "Languages known", { placeholder: "e.g. Kannada, English, Hindi", full: true }),
+  ]},
+  { title: "Personal", fields: [
+    T("height", "Height", { placeholder: "e.g. 5ft 6in" }),
+    S("dietary", "Dietary", ["", "Vegetarian", "Vegan", "Non-Vegetarian"]),
+    S("smokes", "Smokes", ["", "No", "Yes", "Occasionally"]),
+    S("drinks", "Drinks", ["", "No", "Yes", "Occasionally"]),
+    S("maritalStatus", "Marital status", ["", "Never Married", "Divorced", "Widowed"]),
+    { id: "horoscopeRequired", label: "Horoscope matching required", type: "checkbox" },
+  ]},
+  { title: "Location", fields: [
+    T("country", "Country"),
+    T("city", "City"),
+    S("visaStatus", "Visa / citizenship", ["", "UK Citizen", "ILR", "Work Permit", "Student Visa", "India-based", "Other"]),
+    S("willingToRelocate", "Willing to relocate", ["", "Yes", "UK Only", "No"]),
+  ]},
+  { title: "Education and profession", fields: [
+    S("education", "Highest qualification", ["", "PhD / Doctorate", "Masters", "Bachelors", "Diploma", "Other"]),
+    T("educationField", "Field of study", { placeholder: "e.g. Medicine, Engineering" }),
+    T("profession", "Profession"),
+    S("employerType", "Employer type", ["", "NHS / Public Sector", "Private Sector", "Self-Employed", "Student", "Other"]),
+  ]},
+  { title: "Family background", fields: [
+    T("fatherName", "Father's name"),
+    T("fatherOccupation", "Father's occupation"),
+    T("motherName", "Mother's name"),
+    T("motherOccupation", "Mother's occupation"),
+    N("numBrothers", "Number of brothers", { min: 0 }),
+    N("numSisters", "Number of sisters", { min: 0 }),
+    S("familyType", "Family type", ["", "Nuclear", "Joint"]),
+  ]},
+  { title: "About the candidate", fields: [
+    { id: "aboutMe", label: "About me / family description", type: "textarea", full: true },
+    T("hobbies", "Hobbies and interests", { placeholder: "e.g. Music, cricket, travel, cooking", full: true }),
+  ]},
+  { title: "Partner preferences", fields: [
+    N("preferredAgeMin", "Preferred age (minimum)", { min: 18, max: 80 }),
+    N("preferredAgeMax", "Preferred age (maximum)", { min: 18, max: 80 }),
+    T("preferredCommunity", "Community preference", { placeholder: "e.g. Brahmin, Any" }),
+    T("preferredLocation", "Location preference", { placeholder: "e.g. UK-based" }),
+    S("preferredSmokes", "Partner smoking", ["", "Non-smoker only", "Occasional OK", "No preference"]),
+    S("preferredDrinks", "Partner drinking", ["", "Teetotaller only", "Occasional OK", "No preference"]),
+  ]},
+];
+
+function renderForm() {
+  document.getElementById("formSections").innerHTML = SECTIONS.map(sec => `
+    <h2 class="sec">${esc(sec.title)}</h2>
+    <div class="grid">
+      ${sec.fields.map(f => {
+        const req = f.required ? ' <span class="req">*</span>' : "";
+        const hide = f.showIfNotSelf ? ' data-not-self="1" class="hidden"' : "";
+        const wrap = f.full ? "full" : "";
+        if (f.type === "checkbox") {
+          return `<div class="full check" ${hide}><input type="checkbox" id="f-${f.id}" /><label for="f-${f.id}" style="margin:0">${esc(f.label)}</label></div>`;
+        }
+        let input;
+        if (f.type === "select") {
+          input = `<select id="f-${f.id}">${f.options.map(o => `<option value="${esc(o)}">${o === "" ? "—" : esc(o)}</option>`).join("")}</select>`;
+        } else if (f.type === "textarea") {
+          input = `<textarea id="f-${f.id}" rows="4" maxlength="1000"></textarea>`;
+        } else {
+          const attrs = [
+            f.placeholder ? `placeholder="${esc(f.placeholder)}"` : "",
+            f.min !== undefined ? `min="${f.min}"` : "",
+            f.max !== undefined ? `max="${f.max}"` : ""
+          ].join(" ");
+          input = `<input id="f-${f.id}" type="${f.type || "text"}" ${attrs} />`;
+        }
+        return `<div class="${wrap}" ${hide}><label for="f-${f.id}">${esc(f.label)}${req}</label>${input}</div>`;
+      }).join("")}
+    </div>`).join("");
+}
+renderForm();
+
+const $f = id => document.getElementById("f-" + id);
+
+/* Show the registrant fields only when someone other than the candidate is filling in */
+function syncRegistrant() {
+  const notSelf = $f("registeredBy").value !== "Self" && $f("registeredBy").value !== "";
+  document.querySelectorAll('[data-not-self="1"]').forEach(el => el.classList.toggle("hidden", !notSelf));
+}
+$f("registeredBy").addEventListener("change", syncRegistrant);
+
+/* ---------- Helpers ---------- */
+function ageFrom(dobStr) {
+  const d = new Date(dobStr + "T00:00:00");
+  const t = new Date();
+  let a = t.getFullYear() - d.getFullYear();
+  const m = t.getMonth() - d.getMonth();
+  if (m < 0 || (m === 0 && t.getDate() < d.getDate())) a--;
+  return a;
+}
+function ageBandOf(age) {
   if (age < 21) return null;
   if (age <= 25) return "21-25";
   if (age <= 30) return "26-30";
@@ -144,18 +248,22 @@ function ageBand(age) {
   if (age <= 45) return "41-45";
   return "46+";
 }
-
+// Phase 1 age groups, so existing admin filters still work for new registrations
+function ageGroupOf(band) {
+  if (["21-25", "26-30"].includes(band)) return "Between 20 - 30 years";
+  if (["31-35", "36-40"].includes(band)) return "Between 30 - 40 years";
+  return "Above 40 years";
+}
 function makeCode() {
   const alpha = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
   const bytes = new Uint32Array(10);
   crypto.getRandomValues(bytes);
   return Array.from(bytes, b => alpha[b % alpha.length]).join("");
 }
-
 function showMsg(el, type, text) { el.className = "msg " + type; el.textContent = text; }
 function clearMsg(el) { el.className = "msg"; el.textContent = ""; }
 
-/* Tabs */
+/* ---------- Tabs ---------- */
 const tabs = {
   reg:  [document.getElementById("tabReg"),  document.getElementById("secReg")],
   mine: [document.getElementById("tabMine"), document.getElementById("secMine")]
@@ -169,77 +277,83 @@ function showTab(name) {
 tabs.reg[0].onclick = () => showTab("reg");
 tabs.mine[0].onclick = () => showTab("mine");
 
-/* Year of birth limits and live age band */
-const yobInput = document.getElementById("yob");
-yobInput.min = 1900;
-yobInput.max = currentYear - 21;
-yobInput.addEventListener("input", () => {
-  const yob = parseInt(yobInput.value, 10);
-  const band = yob ? ageBand(currentYear - yob) : null;
-  document.getElementById("bandPreview").textContent =
-    !yob ? "" : band ? `Age band: ${band}` : "Registration is open to people aged 21 and over.";
-});
+/* ---------- Registration ---------- */
+function collect() {
+  const data = {};
+  for (const sec of SECTIONS) for (const f of sec.fields) {
+    const el = $f(f.id);
+    if (f.type === "checkbox") data[f.id] = el.checked;
+    else if (f.type === "number") data[f.id] = el.value === "" ? null : parseInt(el.value, 10);
+    else data[f.id] = el.value.trim();
+  }
+  return data;
+}
 
-/* Registration: writes to the existing profiles collection as pending */
 document.getElementById("regForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const f = e.target;
   const msg = document.getElementById("regMsg");
-  const btn = f.querySelector("button[type=submit]");
+  const btn = e.target.querySelector("button[type=submit]");
   clearMsg(msg);
 
-  const gender = f.gender.value;
-  const firstName = f.firstName.value.trim();
-  const lastName = f.lastName.value.trim();
-  const email = f.email.value.trim();
-  const phone = f.phone.value.trim();
-  const aboutMe = f.aboutMe.value.trim();
-  const yob = parseInt(f.yob.value, 10);
-  const band = yob ? ageBand(currentYear - yob) : null;
+  const d = collect();
+  const missing = [];
+  for (const sec of SECTIONS) for (const f of sec.fields) {
+    if (!f.required) continue;
+    if (f.showIfNotSelf && d.registeredBy === "Self") continue;
+    if (!d[f.id]) missing.push(f.label);
+  }
+  if (missing.length) return showMsg(msg, "err", "Please complete: " + missing.join(", ") + ".");
 
-  if (!gender) return showMsg(msg, "err", "Please select bride or groom.");
-  if (!firstName || !email) return showMsg(msg, "err", "Please enter your first name and email.");
-  if (!band) return showMsg(msg, "err", "Registration is open to people aged 21 and over. Please check your year of birth.");
+  if (!/^\S+@\S+\.\S+$/.test(d.email)) return showMsg(msg, "err", "Please enter a valid email address.");
+  if (!d.dob) return showMsg(msg, "err", "Please enter the date of birth.");
+  const age = ageFrom(d.dob);
+  const band = ageBandOf(age);
+  if (!band) return showMsg(msg, "err", "Registration is open to people aged 21 and over. Please check the date of birth.");
+  if (d.preferredAgeMin && d.preferredAgeMax && d.preferredAgeMin > d.preferredAgeMax) {
+    return showMsg(msg, "err", "The preferred minimum age is more than the maximum. Please check.");
+  }
 
-  const consent = f.consent.checked ? "Y" : "N";
+  const consent = document.getElementById("consent").checked ? "Y" : "N";
   btn.disabled = true;
 
   try {
     const id = db.collection("profiles").doc().id;
     const code = makeCode();
-    const batch = db.batch();
-    batch.set(db.collection("profiles").doc(id), {
-      registeredBy: "Self",
-      gender,
-      candidateFirstName: firstName,
-      candidateLastName: lastName,
-      email,
-      whatsapp: phone,
-      yearOfBirth: yob,
+    const record = {
+      ...d,
+      registeredBy: d.registeredBy,
+      yearOfBirth: parseInt(d.dob.slice(0, 4), 10),
       ageBand: band,
-      aboutMe,
+      ageGroup: ageGroupOf(band),
+      aboutMe: d.aboutMe,
       consentDirectContact: consent,
       status: "pending",
       needsReview: false,
       accessCode: code,
       createdAt: TS()
-    });
+    };
+    // Registrant fields are only meaningful when someone else is filling in
+    if (d.registeredBy === "Self") { record.registrantName = ""; record.registrantContact = ""; }
+
+    const batch = db.batch();
+    batch.set(db.collection("profiles").doc(id), record);
     batch.set(db.collection("access_codes").doc(code), {
-      profileId: id, firstName, gender, status: "pending"
+      profileId: id, firstName: d.candidateFirstName, gender: d.gender, status: "pending"
     });
     await batch.commit();
 
-    // Email 1: admin alert. Non-blocking.
+    const name = `${d.candidateFirstName} ${d.candidateLastName}`.trim();
     sendMail(ADMIN_EMAIL,
-      `New registration: ${firstName} ${lastName} (${band})`,
-      `New registration received on the Vivaha Seva portal.\n\nName: ${firstName} ${lastName}\nGender: ${gender}\nEmail: ${email}\nPhone: ${phone || "not given"}\nAge band: ${band}\nDirect contact consent: ${consent}\nSubmitted: ${new Date().toLocaleString("en-GB")}\nRegistrant ID: ${id}\n\nReview it in the admin Activation Queue.`
+      `New registration: ${name} (${band})`,
+      `New registration received on the Vivaha Seva portal.\n\nName: ${name}\nGender: ${d.gender}\nAge band: ${band}\nEmail: ${d.email}\nPhone: ${d.whatsapp || "not given"}\nFilled in by: ${d.registeredBy}${d.registeredBy !== "Self" ? " (" + d.registrantName + ", " + d.registrantContact + ")" : ""}\nDirect contact consent: ${consent}\nSubmitted: ${new Date().toLocaleString("en-GB")}\nRegistrant ID: ${id}\n\nReview it in the admin Activation Queue.`
     ).catch(err => console.warn("Admin alert failed", err));
 
-    f.reset();
-    document.getElementById("bandPreview").textContent = "";
+    e.target.reset();
+    syncRegistrant();
     msg.className = "msg ok";
-    msg.innerHTML = `Thank you, ${esc(firstName)}. Your registration has been received and is awaiting approval. ` +
-      `Your access code is <span class="code">${code}</span>. Please keep it safe. You will also receive it by email once your profile is activated.`;
+    msg.innerHTML = `Thank you. The registration has been received and is awaiting approval. ` +
+      `The access code is <span class="code">${code}</span>. Please keep it safe. You will also receive it by email once the profile is approved.`;
+    window.scrollTo({ top: 0, behavior: "smooth" });
   } catch (err) {
     console.error(err);
     showMsg(msg, "err", `Sorry, something went wrong (${err.code || err.message}). Please try again or contact matrimony@gb-srsbrundavan.org.`);
@@ -248,8 +362,8 @@ document.getElementById("regForm").addEventListener("submit", async e => {
   }
 });
 
-/* My profile and express interest */
-let me = null; // { code, profileId, firstName, status }
+/* ---------- My profile and interest ---------- */
+let me = null;
 
 document.getElementById("codeForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -279,7 +393,6 @@ async function loadBrowse() {
   const snap = await db.collection("public_profiles").limit(200).get();
   const sent = me.sentTo || [];
 
-  // Summary of this person's own interest, shown above the list
   let summary = "";
   if (me.interestReceived) {
     summary += `<div class="card"><strong>Someone has expressed interest in you</strong>
@@ -291,7 +404,6 @@ async function loadBrowse() {
       <p>You have expressed interest in: ${sentNames.join(", ")}.</p></div>`;
   }
 
-  // Brides see grooms and grooms see brides. If the gender is unknown, show everyone.
   const wanted = me.gender === "Bride" ? "Groom" : me.gender === "Groom" ? "Bride" : null;
   const list = snap.docs.filter(d => d.id !== me.profileId && (!wanted || d.data().gender === wanted));
   if (!list.length) {
@@ -316,14 +428,9 @@ document.getElementById("browse").addEventListener("click", async e => {
   const toId = btn.dataset.to;
   btn.disabled = true;
   try {
-    // One batch: record the interest and note it on this person's access code.
     const batch = db.batch();
     batch.set(db.collection("interests").doc(`${me.profileId}_${toId}`), {
-      fromId: me.profileId,
-      toId,
-      status: "sent",
-      notified: false,
-      createdAt: TS()
+      fromId: me.profileId, toId, status: "sent", notified: false, createdAt: TS()
     });
     batch.update(db.collection("access_codes").doc(me.code), {
       sentTo: firebase.firestore.FieldValue.arrayUnion(toId)
@@ -332,8 +439,19 @@ document.getElementById("browse").addEventListener("click", async e => {
     me.sentTo = [...(me.sentTo || []), toId];
     btn.textContent = "Interest sent";
   } catch (err) {
-    // The interest document already exists, so the batch was refused.
-    btn.textContent = "Interest already sent";
+    // The interest was sent before sent interests were recorded. Record it now.
+    try {
+      await db.collection("access_codes").doc(me.code).update({
+        sentTo: firebase.firestore.FieldValue.arrayUnion(toId)
+      });
+      me.sentTo = [...(me.sentTo || []), toId];
+      btn.textContent = "Interest sent";
+      await loadBrowse();
+    } catch (err2) {
+      btn.disabled = false;
+      btn.textContent = "Express interest";
+      alert("Sorry, the interest could not be recorded. Please try again or contact matrimony@gb-srsbrundavan.org.");
+    }
   }
 });
 </script>
