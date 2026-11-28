@@ -277,20 +277,35 @@ document.getElementById("codeForm").addEventListener("submit", async e => {
 async function loadBrowse() {
   const box = document.getElementById("browse");
   const snap = await db.collection("public_profiles").limit(200).get();
+  const sent = me.sentTo || [];
+
+  // Summary of this person's own interest, shown above the list
+  let summary = "";
+  if (me.interestReceived) {
+    summary += `<div class="card"><strong>Someone has expressed interest in you</strong>
+      <p>We cannot show who yet. If you also express interest in that person, the administrator will introduce you both by email.</p></div>`;
+  }
+  const sentNames = snap.docs.filter(d => sent.includes(d.id)).map(d => esc(d.data().firstName));
+  if (sentNames.length) {
+    summary += `<div class="card"><strong>Your expressions of interest</strong>
+      <p>You have expressed interest in: ${sentNames.join(", ")}.</p></div>`;
+  }
+
   // Brides see grooms and grooms see brides. If the gender is unknown, show everyone.
   const wanted = me.gender === "Bride" ? "Groom" : me.gender === "Groom" ? "Bride" : null;
   const list = snap.docs.filter(d => d.id !== me.profileId && (!wanted || d.data().gender === wanted));
   if (!list.length) {
-    box.innerHTML = `<p class="note">No ${wanted ? wanted.toLowerCase() + " profiles are" : "other profiles are"} listed yet. New profiles are added as they are approved, so please check back later.</p>`;
+    box.innerHTML = summary + `<p class="note">No ${wanted ? wanted.toLowerCase() + " profiles are" : "other profiles are"} listed yet. New profiles are added as they are approved, so please check back later.</p>`;
     return;
   }
-  box.innerHTML = list.map(d => {
+  box.innerHTML = summary + list.map(d => {
     const p = d.data();
+    const already = sent.includes(d.id);
     return `<div class="card">
       <strong>${esc(p.firstName)}</strong>
       <p>${esc(p.gender)} · Age band: ${esc(p.ageBand)}</p>
       ${p.aboutMe ? `<p>${esc(p.aboutMe)}</p>` : ""}
-      <button class="small" type="button" data-to="${esc(d.id)}">Express interest</button>
+      <button class="small" type="button" data-to="${esc(d.id)}" ${already ? "disabled" : ""}>${already ? "Interest sent" : "Express interest"}</button>
     </div>`;
   }).join("");
 }
@@ -298,19 +313,27 @@ async function loadBrowse() {
 document.getElementById("browse").addEventListener("click", async e => {
   const btn = e.target.closest("button[data-to]");
   if (!btn || !me) return;
+  const toId = btn.dataset.to;
   btn.disabled = true;
   try {
-    // Doc id "from_to" means the same interest cannot be recorded twice.
-    await db.collection("interests").doc(`${me.profileId}_${btn.dataset.to}`).set({
+    // One batch: record the interest and note it on this person's access code.
+    const batch = db.batch();
+    batch.set(db.collection("interests").doc(`${me.profileId}_${toId}`), {
       fromId: me.profileId,
-      toId: btn.dataset.to,
+      toId,
       status: "sent",
       notified: false,
       createdAt: TS()
     });
-    btn.textContent = "Interest sent. They will be told someone is interested.";
+    batch.update(db.collection("access_codes").doc(me.code), {
+      sentTo: firebase.firestore.FieldValue.arrayUnion(toId)
+    });
+    await batch.commit();
+    me.sentTo = [...(me.sentTo || []), toId];
+    btn.textContent = "Interest sent";
   } catch (err) {
-    btn.textContent = "You have already expressed interest in this profile";
+    // The interest document already exists, so the batch was refused.
+    btn.textContent = "Interest already sent";
   }
 });
 </script>

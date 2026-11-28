@@ -693,6 +693,8 @@
     if (!to) throw new Error('Recipient not found');
     await sendMail(to.email, 'Someone has expressed interest in your profile',
       `Dear ${to.candidateFirstName || ''},\n\nSomeone has expressed interest in your profile on the Vivaha Seva portal.\n\nTo see your messages, sign in with your access code here:\n${PORTAL_URL}\n\nWith blessings,\nGB SRS Brundavan`);
+    // Let the recipient see on their sign-in page that someone is interested (no name shown).
+    if (to.accessCode) await updateDoc(doc(db, 'access_codes', to.accessCode), { interestReceived: true, interestReceivedAt: serverTimestamp() });
     await updateDoc(doc(db, 'interests', interestId), { notified: true, notifiedAt: serverTimestamp() });
   }
 
