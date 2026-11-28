@@ -237,7 +237,7 @@ document.getElementById("regForm").addEventListener("submit", async e => {
       `Your access code is <span class="code">${code}</span>. Please keep it safe. You will also receive it by email once your profile is activated.`;
   } catch (err) {
     console.error(err);
-    showMsg(msg, "err", "Sorry, something went wrong. Please try again.");
+    showMsg(msg, "err", `Sorry, something went wrong (${err.code || err.message}). Please try again or contact matrimony@gb-srsbrundavan.org.`);
   } finally {
     btn.disabled = false;
   }
