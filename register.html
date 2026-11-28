@@ -91,10 +91,15 @@
 
   <!-- MY PROFILE -->
   <section id="secMine">
+    <div class="card">
+      <strong>Find a match</strong>
+      <p>Enter the access code from your activation email to see profiles of the opposite gender (brides see grooms, grooms see brides).</p>
+      <p>When you find someone you would like to be introduced to, click <em>Express interest</em>. That person is told that someone is interested, but not who. If they also express interest in you, the administrator will email you both with each other's contact details, as long as you have both agreed to share them.</p>
+    </div>
     <form id="codeForm" novalidate>
       <label for="code">Your access code</label>
       <input id="code" name="code" autocomplete="off" placeholder="10 characters from your activation email" />
-      <button class="primary" type="submit">Open my profile</button>
+      <button class="primary" type="submit">Sign in</button>
     </form>
     <div id="mineMsg" class="msg"></div>
     <div id="browse"></div>
@@ -220,7 +225,7 @@ document.getElementById("regForm").addEventListener("submit", async e => {
       createdAt: TS()
     });
     batch.set(db.collection("access_codes").doc(code), {
-      profileId: id, firstName, status: "pending"
+      profileId: id, firstName, gender, status: "pending"
     });
     await batch.commit();
 
@@ -261,7 +266,7 @@ document.getElementById("codeForm").addEventListener("submit", async e => {
     if (me.status !== "active") {
       return showMsg(msg, "ok", `Hello ${me.firstName}. Your profile is awaiting approval. You will receive an email once it is live.`);
     }
-    showMsg(msg, "ok", `Hello ${me.firstName}. Your profile is active. Browse profiles below and express interest where you would like to be introduced.`);
+    showMsg(msg, "ok", `Welcome, ${me.firstName}. Your profile is approved. The profiles below are the people you can express interest in. Click Express interest on any profile you would like to be introduced to.`);
     await loadBrowse();
   } catch (err) {
     console.error(err);
@@ -272,8 +277,13 @@ document.getElementById("codeForm").addEventListener("submit", async e => {
 async function loadBrowse() {
   const box = document.getElementById("browse");
   const snap = await db.collection("public_profiles").limit(200).get();
-  const list = snap.docs.filter(d => d.id !== me.profileId);
-  if (!list.length) { box.innerHTML = `<p class="note">No other profiles are listed yet.</p>`; return; }
+  // Brides see grooms and grooms see brides. If the gender is unknown, show everyone.
+  const wanted = me.gender === "Bride" ? "Groom" : me.gender === "Groom" ? "Bride" : null;
+  const list = snap.docs.filter(d => d.id !== me.profileId && (!wanted || d.data().gender === wanted));
+  if (!list.length) {
+    box.innerHTML = `<p class="note">No ${wanted ? wanted.toLowerCase() + " profiles are" : "other profiles are"} listed yet. New profiles are added as they are approved, so please check back later.</p>`;
+    return;
+  }
   box.innerHTML = list.map(d => {
     const p = d.data();
     return `<div class="card">
@@ -298,9 +308,9 @@ document.getElementById("browse").addEventListener("click", async e => {
       notified: false,
       createdAt: TS()
     });
-    btn.textContent = "Interest sent";
+    btn.textContent = "Interest sent. They will be told someone is interested.";
   } catch (err) {
-    btn.textContent = "Already sent";
+    btn.textContent = "You have already expressed interest in this profile";
   }
 });
 </script>
