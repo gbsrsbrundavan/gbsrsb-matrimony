@@ -50,6 +50,7 @@
 
   <!-- REGISTER -->
   <section id="secReg" class="on">
+    <p class="privacy"><strong>This service is currently for people living mainly in the United Kingdom.</strong> If you live elsewhere, please contact matrimony@gb-srsbrundavan.org before registering.</p>
     <p class="note">Please complete the whole form. It is the candidate's profile, which is checked by the administrator before it goes live. Fields marked <span class="req">*</span> are required.</p>
     <form id="regForm" novalidate>
       <div id="formSections"></div>
@@ -135,18 +136,14 @@ const SECTIONS = [
     T("whatsapp", "WhatsApp number", { type: "tel" }),
   ]},
   { title: "Community, religion and language", fields: [
-    T("religion", "Religion", { placeholder: "e.g. Hindu" }),
-    T("community", "Community / caste", { placeholder: "e.g. Madhwa Brahmin" }),
-    T("subSect", "Sub-sect", { placeholder: "e.g. Uttaradi Mutt" }),
+    T("religion", "Religion"),
+    T("community", "Community / caste"),
+    T("subSect", "Sub-sect"),
     T("gotra", "Gotra"),
     T("nakshatra", "Nakshatra"),
     T("rashi", "Rashi"),
-    T("gana", "Gana", { placeholder: "e.g. Manusha" }),
-    T("nadi", "Nadi", { placeholder: "e.g. Madhya" }),
-    T("mutt", "Mutt", { placeholder: "e.g. Rayar Mutt" }),
-    T("motherTongue", "Mother tongue", { placeholder: "e.g. Kannada" }),
-    T("nativePlace", "Native place", { placeholder: "e.g. Tumakuru, Karnataka" }),
-    T("languages", "Languages known", { placeholder: "e.g. Kannada, English, Hindi", full: true }),
+    T("motherTongue", "Mother tongue"),
+    T("languages", "Languages known", { placeholder: "e.g. English", full: true }),
   ]},
   { title: "Personal", fields: [
     T("height", "Height", { placeholder: "e.g. 5ft 6in" }),
@@ -155,12 +152,6 @@ const SECTIONS = [
     S("drinks", "Drinks", ["", "No", "Yes", "Occasionally"]),
     S("maritalStatus", "Marital status", ["", "Never Married", "Divorced", "Widowed"]),
     { id: "horoscopeRequired", label: "Horoscope matching required", type: "checkbox" },
-  ]},
-  { title: "Location", fields: [
-    T("country", "Country"),
-    T("city", "City"),
-    S("visaStatus", "Visa / citizenship", ["", "UK Citizen", "ILR", "Work Permit", "Student Visa", "India-based", "Other"]),
-    S("willingToRelocate", "Willing to relocate", ["", "Yes", "UK Only", "No"]),
   ]},
   { title: "Education and profession", fields: [
     S("education", "Highest qualification", ["", "PhD / Doctorate", "Masters", "Bachelors", "Diploma", "Other"]),
@@ -175,7 +166,6 @@ const SECTIONS = [
     T("motherOccupation", "Mother's occupation"),
     N("numBrothers", "Number of brothers", { min: 0 }),
     N("numSisters", "Number of sisters", { min: 0 }),
-    S("familyType", "Family type", ["", "Nuclear", "Joint"]),
   ]},
   { title: "About the candidate", fields: [
     { id: "aboutMe", label: "About me / family description", type: "textarea", full: true },
@@ -184,8 +174,7 @@ const SECTIONS = [
   { title: "Partner preferences", fields: [
     N("preferredAgeMin", "Preferred age (minimum)", { min: 18, max: 80 }),
     N("preferredAgeMax", "Preferred age (maximum)", { min: 18, max: 80 }),
-    T("preferredCommunity", "Community preference", { placeholder: "e.g. Brahmin, Any" }),
-    T("preferredLocation", "Location preference", { placeholder: "e.g. UK-based" }),
+    T("preferredCommunity", "Community preference"),
     S("preferredSmokes", "Partner smoking", ["", "Non-smoker only", "Occasional OK", "No preference"]),
     S("preferredDrinks", "Partner drinking", ["", "Teetotaller only", "Occasional OK", "No preference"]),
   ]},
