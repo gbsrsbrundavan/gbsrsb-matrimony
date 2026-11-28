@@ -580,18 +580,11 @@
   function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   function showLoading(on) { on ? show('loading') : hide('loading'); }
   // ── PHASE 2: ACTIVATION, INTERESTS, NOTIFICATIONS ─────────────────────────────
-  const EMAILJS_CFG = {
-    publicKey: 'AP_ePIvp9leppxaYn',
-    serviceId: 'service_kddq0iu',
-    templates: {
-      activated: 'PASTE_TEMPLATE_ID_ACTIVATED',
-      interest:  'PASTE_TEMPLATE_ID_INTEREST',
-      intro:     'PASTE_TEMPLATE_ID_INTRO'
-    }
-  };
+  const EMAILJS_CFG = { publicKey: 'AP_ePIvp9leppxaYn', serviceId: 'service_kddq0iu', templateId: 'template_8mp61li' };
   const PORTAL_URL = 'https://gbsrsbrundavan.github.io/gbsrsb-matrimony/register.html';
   emailjs.init({ publicKey: EMAILJS_CFG.publicKey });
-  const sendMail = (tpl, params) => emailjs.send(EMAILJS_CFG.serviceId, tpl, params);
+  const sendMail = (to, subject, message) =>
+    emailjs.send(EMAILJS_CFG.serviceId, EMAILJS_CFG.templateId, { to_email: to, subject, message });
   const tsMs = t => (t && t.toMillis ? t.toMillis() : 0);
   const fullName = p => `${p.candidateFirstName || ''} ${p.candidateLastName || ''}`.trim() || 'Unknown';
   let interestsCache = [];
@@ -688,12 +681,8 @@
       aboutMe: p.aboutMe || ''
     });
     if (p.accessCode) await updateDoc(doc(db, 'access_codes', p.accessCode), { status: 'active' });
-    await sendMail(EMAILJS_CFG.templates.activated, {
-      to_email: p.email,
-      first_name: p.candidateFirstName || '',
-      access_code: p.accessCode || '',
-      portal_url: PORTAL_URL
-    });
+    await sendMail(p.email, 'Your Vivaha Seva profile is now active',
+      `Dear ${p.candidateFirstName || ''},\n\nYour profile has been approved and is now live on the Vivaha Seva portal.\n\nYour access code: ${p.accessCode || ''}\n\nKeep this code safe. You will need it to sign in and express interest in other profiles:\n${PORTAL_URL}\n\nWith blessings,\nGB SRS Brundavan`);
   }
 
   // Email 3: interest received. The sender is not named.
@@ -702,11 +691,8 @@
     if (!i) throw new Error('Interest not found');
     const to = await getProfile(i.toId);
     if (!to) throw new Error('Recipient not found');
-    await sendMail(EMAILJS_CFG.templates.interest, {
-      to_email: to.email,
-      first_name: to.candidateFirstName || '',
-      portal_url: PORTAL_URL
-    });
+    await sendMail(to.email, 'Someone has expressed interest in your profile',
+      `Dear ${to.candidateFirstName || ''},\n\nSomeone has expressed interest in your profile on the Vivaha Seva portal.\n\nTo see your messages, sign in with your access code here:\n${PORTAL_URL}\n\nWith blessings,\nGB SRS Brundavan`);
     await updateDoc(doc(db, 'interests', interestId), { notified: true, notifiedAt: serverTimestamp() });
   }
 
@@ -716,14 +702,10 @@
     if (!A || !B) throw new Error('Profile not found');
     if (A.consentDirectContact !== 'Y' || B.consentDirectContact !== 'Y') throw new Error('Both must have consented to contact sharing.');
     if (!confirm(`Share contact details between ${fullName(A)} and ${fullName(B)}?`)) return;
-    await sendMail(EMAILJS_CFG.templates.intro, {
-      to_email: A.email, first_name: A.candidateFirstName || '',
-      match_name: fullName(B), match_email: B.email, match_phone: B.whatsapp || 'not given'
-    });
-    await sendMail(EMAILJS_CFG.templates.intro, {
-      to_email: B.email, first_name: B.candidateFirstName || '',
-      match_name: fullName(A), match_email: A.email, match_phone: A.whatsapp || 'not given'
-    });
+    const introFor = (x, y) => sendMail(x.email, 'An introduction on Vivaha Seva',
+      `Dear ${x.candidateFirstName || ''},\n\nWe are pleased to introduce you to ${fullName(y)}.\n\nEmail: ${y.email}\nPhone: ${y.whatsapp || 'not given'}\n\nPlease contact each other directly at a time that suits you. We wish you well.\n\nWith blessings,\nGB SRS Brundavan`);
+    await introFor(A, B);
+    await introFor(B, A);
     await updateDoc(doc(db, 'interests', `${a}_${b}`), { status: 'introduced', introducedAt: serverTimestamp() });
     await updateDoc(doc(db, 'interests', `${b}_${a}`), { status: 'introduced', introducedAt: serverTimestamp() });
   }

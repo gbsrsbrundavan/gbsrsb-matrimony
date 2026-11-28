@@ -116,12 +116,7 @@ const FIREBASE_CONFIG = {
 const EMAILJS = {
   publicKey: "AP_ePIvp9leppxaYn",
   serviceId: "service_kddq0iu",
-  templates: {
-    adminAlert: "PASTE_TEMPLATE_ID_ADMIN_ALERT",
-    activated: "PASTE_TEMPLATE_ID_ACTIVATED",
-    interest: "PASTE_TEMPLATE_ID_INTEREST",
-    intro: "PASTE_TEMPLATE_ID_INTRO"
-  }
+  templateId: "template_8mp61li"
 };
 const ADMIN_EMAIL = "matrimony@gb-srsbrundavan.org";
 
@@ -129,6 +124,8 @@ firebase.initializeApp(FIREBASE_CONFIG);
 const db = firebase.firestore();
 const TS = () => firebase.firestore.FieldValue.serverTimestamp();
 emailjs.init({ publicKey: EMAILJS.publicKey });
+const sendMail = (to, subject, message) =>
+  emailjs.send(EMAILJS.serviceId, EMAILJS.templateId, { to_email: to, subject, message });
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const currentYear = new Date().getFullYear();
@@ -228,17 +225,10 @@ document.getElementById("regForm").addEventListener("submit", async e => {
     await batch.commit();
 
     // Email 1: admin alert. Non-blocking.
-    emailjs.send(EMAILJS.serviceId, EMAILJS.templates.adminAlert, {
-      to_email: ADMIN_EMAIL,
-      registrant_id: id,
-      name: `${firstName} ${lastName}`.trim(),
-      gender,
-      email,
-      phone: phone || "not given",
-      age_band: band,
-      consent,
-      submitted_at: new Date().toLocaleString("en-GB")
-    }).catch(err => console.warn("Admin alert failed", err));
+    sendMail(ADMIN_EMAIL,
+      `New registration: ${firstName} ${lastName} (${band})`,
+      `New registration received on the Vivaha Seva portal.\n\nName: ${firstName} ${lastName}\nGender: ${gender}\nEmail: ${email}\nPhone: ${phone || "not given"}\nAge band: ${band}\nDirect contact consent: ${consent}\nSubmitted: ${new Date().toLocaleString("en-GB")}\nRegistrant ID: ${id}\n\nReview it in the admin Activation Queue.`
+    ).catch(err => console.warn("Admin alert failed", err));
 
     f.reset();
     document.getElementById("bandPreview").textContent = "";
