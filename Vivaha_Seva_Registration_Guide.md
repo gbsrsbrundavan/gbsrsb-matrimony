@@ -1,6 +1,6 @@
-# GB SRSB Vivaha Seva: How Registration Works
+# GB SRS Brundavan Matrimony Portal: How Registration Works
 
-Vivaha Seva is a matrimonial service run by GB SRS Brundavan. It helps brides and grooms from our community find a suitable match, with a clear, consent-based process at every step.
+The GB SRS Brundavan Matrimony Portal is a matrimonial service run by GB SRS Brundavan. It helps brides and grooms from our community find a suitable match, with a clear, consent-based process at every step.
 
 This guide explains each step, from registering to being introduced.
 
@@ -21,6 +21,8 @@ Go to the registration page:
 
 Choose **Register** and complete the form. It asks for the candidate's full profile, in the same way as before. This covers personal details, community and background, education and profession, family details, and what you are looking for in a partner. Fields marked * are required.
 
+**About me:** the "About me" box is what other registered families see before any full profile is shared. Write a short description you are happy for them to read. Please don't include phone numbers, email addresses, addresses or family names. The rest of the form is for the detail that is shared once there is a mutual interest.
+
 If you are filling in the form for someone else, such as a parent, enter their name and phone number when asked.
 
 You will also be asked to tick the **consent box** (see "Your privacy and consent" below).
@@ -33,7 +35,7 @@ When you submit, you will see a confirmation message with your **access code**. 
 
 Every profile is checked by the administrator before it goes live. This protects everyone and keeps the service trustworthy.
 
-When your profile is approved, you will receive an email titled **"Your Vivaha Seva profile is now active"**. It contains your access code.
+When your profile is approved, you will receive an email titled **"Your GB SRS Brundavan Matrimony Portal profile is now active"**. It contains your access code.
 
 **If you don't see it, please check your junk or spam folder** and mark the email as safe.
 
@@ -83,6 +85,7 @@ The administrator then emails each of you with the other's contact details, but 
   2. you have a mutual match, and
   3. the administrator sends the introduction.
 - You can register without ticking the consent box. You will still be able to browse and express interest, but you will not be introduced.
+- Your "About me" text is visible to other registered families, so keep it to what you are happy to share.
 - Your details are used only to run this service.
 
 ---

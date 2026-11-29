@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>GB SRSB Vivaha Seva: Registration</title>
+<title>GB SRS Brundavan Matrimony Portal: Registration</title>
 <style>
   :root { --ink:#2A2118; --muted:#6b5744; --maroon:#58111A; --saffron:#C05621; --line:#ecdfc6; --cream:#FBF4E6; }
   * { box-sizing: border-box; }
@@ -41,7 +41,7 @@
 </head>
 <body>
 <main>
-  <h1>GB SRSB Vivaha Seva</h1>
+  <h1>GB SRS Brundavan Matrimony Portal</h1>
 
   <div class="tabs">
     <button id="tabReg" class="on" type="button">Register</button>
@@ -330,7 +330,7 @@ document.getElementById("regForm").addEventListener("submit", async e => {
     const name = `${d.candidateFirstName} ${d.candidateLastName}`.trim();
     sendMail(ADMIN_EMAIL,
       `New registration: ${name} (${band})`,
-      `New registration received on the Vivaha Seva portal.\n\nName: ${name}\nGender: ${d.gender}\nAge band: ${band}\nEmail: ${d.email}\nPhone: ${d.whatsapp || "not given"}\nFilled in by: ${d.registeredBy}${d.registeredBy !== "Self" ? " (" + d.registrantName + ", " + d.registrantContact + ")" : ""}\nDirect contact consent: ${consent}\nSubmitted: ${new Date().toLocaleString("en-GB")}\nRegistrant ID: ${id}\n\nReview it in the admin Activation Queue.`
+      `New registration received on the GB SRS Brundavan Matrimony Portal portal.\n\nName: ${name}\nGender: ${d.gender}\nAge band: ${band}\nEmail: ${d.email}\nPhone: ${d.whatsapp || "not given"}\nFilled in by: ${d.registeredBy}${d.registeredBy !== "Self" ? " (" + d.registrantName + ", " + d.registrantContact + ")" : ""}\nDirect contact consent: ${consent}\nSubmitted: ${new Date().toLocaleString("en-GB")}\nRegistrant ID: ${id}\n\nReview it in the admin Activation Queue.`
     ).catch(err => console.warn("Admin alert failed", err));
 
     e.target.reset();

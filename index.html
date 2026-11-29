@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>GB SRSB Vivaha Seva — Admin</title>
+<title>GB SRS Brundavan Matrimony Portal — Admin</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script type="module">
@@ -613,6 +613,7 @@
 
   document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
     if (btn.dataset.tab === 'queue' || btn.dataset.tab === 'interests') refreshPhase2();
+    if (btn.dataset.tab === 'link') loadLinkCandidates();
   }));
 
   function renderQueue(list) {
@@ -681,8 +682,8 @@
       aboutMe: p.aboutMe || ''
     });
     if (p.accessCode) await updateDoc(doc(db, 'access_codes', p.accessCode), { status: 'active' });
-    await sendMail(p.email, 'Your Vivaha Seva profile is now active',
-      `Dear ${p.candidateFirstName || ''},\n\nYour profile has been approved and is now live on the Vivaha Seva portal.\n\nYour access code: ${p.accessCode || ''}\n\nKeep this code safe. You will need it to sign in and express interest in other profiles:\n${PORTAL_URL}\n\nWith blessings,\nGB SRS Brundavan`);
+    await sendMail(p.email, 'Your GB SRS Brundavan Matrimony Portal profile is now active',
+      `Dear ${p.candidateFirstName || ''},\n\nYour profile has been approved and is now live on the GB SRS Brundavan Matrimony Portal portal.\n\nYour access code: ${p.accessCode || ''}\n\nKeep this code safe. You will need it to sign in and express interest in other profiles:\n${PORTAL_URL}\n\nWith blessings,\nGB SRS Brundavan`);
   }
 
   // Email 3: interest received. The sender is not named.
@@ -692,7 +693,7 @@
     const to = await getProfile(i.toId);
     if (!to) throw new Error('Recipient not found');
     await sendMail(to.email, 'Someone has expressed interest in your profile',
-      `Dear ${to.candidateFirstName || ''},\n\nSomeone has expressed interest in your profile on the Vivaha Seva portal.\n\nTo see your messages, sign in with your access code here:\n${PORTAL_URL}\n\nWith blessings,\nGB SRS Brundavan`);
+      `Dear ${to.candidateFirstName || ''},\n\nSomeone has expressed interest in your profile on the GB SRS Brundavan Matrimony Portal portal.\n\nTo see your messages, sign in with your access code here:\n${PORTAL_URL}\n\nWith blessings,\nGB SRS Brundavan`);
     // Let the recipient see on their sign-in page that someone is interested (no name shown).
     if (to.accessCode) await updateDoc(doc(db, 'access_codes', to.accessCode), { interestReceived: true, interestReceivedAt: serverTimestamp() });
     await updateDoc(doc(db, 'interests', interestId), { notified: true, notifiedAt: serverTimestamp() });
@@ -704,12 +705,104 @@
     if (!A || !B) throw new Error('Profile not found');
     if (A.consentDirectContact !== 'Y' || B.consentDirectContact !== 'Y') throw new Error('Both must have consented to contact sharing.');
     if (!confirm(`Share contact details between ${fullName(A)} and ${fullName(B)}?`)) return;
-    const introFor = (x, y) => sendMail(x.email, 'An introduction on Vivaha Seva',
+    const introFor = (x, y) => sendMail(x.email, 'An introduction on GB SRS Brundavan Matrimony Portal',
       `Dear ${x.candidateFirstName || ''},\n\nWe are pleased to introduce you to ${fullName(y)}.\n\nEmail: ${y.email}\nPhone: ${y.whatsapp || 'not given'}\n\nPlease contact each other directly at a time that suits you. We wish you well.\n\nWith blessings,\nGB SRS Brundavan`);
     await introFor(A, B);
     await introFor(B, A);
     await updateDoc(doc(db, 'interests', `${a}_${b}`), { status: 'introduced', introducedAt: serverTimestamp() });
     await updateDoc(doc(db, 'interests', `${b}_${a}`), { status: 'introduced', introducedAt: serverTimestamp() });
+  }
+
+
+  // ── LINK EXISTING PHASE 1 PROFILES TO THE PORTAL ──────────────────────────────
+  let linkCandidates = [];
+
+  function ageBandOf(age) {
+    if (age < 21) return null;
+    if (age <= 25) return '21-25';
+    if (age <= 30) return '26-30';
+    if (age <= 35) return '31-35';
+    if (age <= 40) return '36-40';
+    if (age <= 45) return '41-45';
+    return '46+';
+  }
+
+  function makeAccessCode() {
+    const alpha = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    const bytes = new Uint32Array(10);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, b => alpha[b % alpha.length]).join('');
+  }
+
+  async function loadLinkCandidates() {
+    showLoading(true);
+    try {
+      const snap = await getDocs(collection(db, 'profiles'));
+      linkCandidates = snap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .filter(p => !p.accessCode && p.status !== 'withdrawn')
+        .sort((a, b) => fullName(a).localeCompare(fullName(b)));
+      renderLinkList();
+    } catch (e) {
+      console.error(e);
+      alert('Could not load profiles: ' + e.message);
+    }
+    showLoading(false);
+  }
+
+  function renderLinkList() {
+    const q = (document.getElementById('link-search').value || '').trim().toLowerCase();
+    const list = linkCandidates.filter(p => !q || fullName(p).toLowerCase().includes(q));
+    document.getElementById('link-count').textContent = `(${linkCandidates.length} not yet linked)`;
+    document.getElementById('link-list').innerHTML = list.length ? list.map(p => `
+      <div class="p2-row">
+        <strong>${esc(fullName(p))}</strong>
+        <span class="p2-badge">${esc(p.gender || 'gender missing')}</span>
+        <span class="p2-badge ${p.consentDirectContact === 'Y' ? 'y' : 'n'}">Consent ${esc(p.consentDirectContact || 'N')}</span>
+        <div class="p2-meta">${esc(p.email || 'no email')} · ${esc(p.whatsapp || 'no phone')} · Phase 1 status: ${esc(p.status || '')}</div>
+        <button class="p2-btn" data-act="link" data-id="${esc(p.id)}">Link to portal</button>
+      </div>`).join('') : '<p class="p2-empty">No unlinked profiles match.</p>';
+  }
+  document.getElementById('link-search').addEventListener('input', renderLinkList);
+
+  async function linkProfile(id) {
+    const p = linkCandidates.find(x => x.id === id);
+    if (!p) throw new Error('Profile not found. Reload the tab and try again.');
+    if (!p.email) throw new Error('This profile has no email address, so the family cannot receive their code.');
+    if (!['Bride', 'Groom'].includes(p.gender)) throw new Error('Gender must be Bride or Groom before linking.');
+
+    // Age band is enough for the portal. Ask the family rather than guessing from Phase 1's ranges.
+    const bands = ['21-25', '26-30', '31-35', '36-40', '41-45', '46+'];
+    const pick = parseInt(prompt(
+      `Age band for ${fullName(p)}? Confirm with the family and enter the number:\n` +
+      `1 = 21-25\n2 = 26-30\n3 = 31-35\n4 = 36-40\n5 = 41-45\n6 = 46+`), 10);
+    const band = bands[pick - 1];
+    if (!band) throw new Error('Please enter a number from 1 to 6.');
+
+    if (!confirm(`${fullName(p)}: confirm that the open-day consent covers (1) the portal listing of first name, gender, age band and about me, and (2) sharing contact details by email when both people agree. Continue?`)) return;
+
+    const code = makeAccessCode();
+    // 1. Access code (admin-created, so it is allowed by the rules)
+    await setDoc(doc(db, 'access_codes', code), {
+      profileId: id, firstName: p.candidateFirstName || '', gender: p.gender, status: 'active'
+    });
+    // 2. Consent and portal fields on the profile. Phase 1 fields such as status are not changed.
+    await updateDoc(doc(db, 'profiles', id), {
+      consentDirectContact: 'Y',
+      consentSource: 'Open day (confirmed by administrator)',
+      consentRecordedAt: serverTimestamp(),
+      ageBand: band,
+      accessCode: code,
+      portalStatus: 'active',
+      portalLinkedAt: serverTimestamp()
+    });
+    // 3. Public browse card
+    await setDoc(doc(db, 'public_profiles', id), {
+      firstName: p.candidateFirstName || '', gender: p.gender, ageBand: band, aboutMe: p.aboutMe || ''
+    });
+    // 4. Email the family their code
+    await sendMail(p.email, 'Your GB SRS Brundavan Matrimony Portal profile is now active',
+      `Dear ${p.candidateFirstName || ''},\n\nYour profile is now live on the GB SRS Brundavan Matrimony Portal portal.\n\nYour access code: ${code}\n\nKeep this code safe. You will need it to sign in and express interest in other profiles:\n${PORTAL_URL}\n\nWith blessings,\nGB SRS Brundavan`);
   }
 
   document.addEventListener('click', async e => {
@@ -721,7 +814,9 @@
       if (act === 'activate') await activateProfile(id);
       if (act === 'notify') await notifyInterest(id);
       if (act === 'intro') await introduce(a, b);
+      if (act === 'link') await linkProfile(id);
       await refreshPhase2();
+      await loadLinkCandidates();
       await loadProfiles();
     } catch (err) {
       console.error(err);
@@ -939,7 +1034,7 @@
 <div id="login-screen">
   <div class="login-card">
     <div class="login-emblem">🕉️</div>
-    <h1>GB SRSB Vivaha Seva</h1>
+    <h1>GB SRS Brundavan Matrimony Portal</h1>
     <p>Admin Portal · Sign in to continue</p>
     <input type="email" id="login-email" placeholder="Admin email" autocomplete="username" />
     <input type="password" id="login-pass" placeholder="Password" autocomplete="current-password" />
@@ -955,7 +1050,7 @@
   <header>
     <div class="header-left">
       <span style="font-size:22px">🕉️</span>
-      <h1>Vivaha Seva <span>GB SRS Brundavan · Admin Portal</span></h1>
+      <h1>GB SRS Brundavan Matrimony Portal <span>GB SRS Brundavan · Admin Portal</span></h1>
     </div>
     <div class="header-right">
       <span id="user-email"></span>
@@ -968,6 +1063,7 @@
     <button class="tab-btn" data-tab="import">Import from Spreadsheet</button>
     <button class="tab-btn" data-tab="queue">Activation Queue <span id="pending-count"></span></button>
     <button class="tab-btn" data-tab="interests">Interests &amp; Matches</button>
+    <button class="tab-btn" data-tab="link">Link Existing Profiles</button>
   </div>
 
   <main>
@@ -1052,6 +1148,14 @@
     <div id="tab-queue" class="tab-pane hidden">
       <h2 class="p2-h">Pending registrations</h2>
       <div id="queue-list"></div>
+    </div>
+
+    <!-- LINK EXISTING PROFILES TAB -->
+    <div id="tab-link" class="tab-pane hidden">
+      <h2 class="p2-h">Link existing profiles to the portal <span id="link-count"></span></h2>
+      <p class="p2-meta">Link a family only after confirming their open-day consent covers the portal listing and contact sharing. Their Phase 1 details are not changed.</p>
+      <input id="link-search" placeholder="Search by name" style="width:100%;padding:8px;margin:8px 0;border:1px solid var(--cream-d);border-radius:var(--radius)" />
+      <div id="link-list"></div>
     </div>
 
     <!-- INTERESTS & MATCHES TAB -->
