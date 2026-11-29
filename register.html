@@ -41,6 +41,7 @@
 </head>
 <body>
 <main>
+  <p class="note"><a href="index.html">&larr; Back to home</a></p>
   <h1>GB SRS Brundavan Matrimony Portal</h1>
 
   <div class="tabs">
@@ -262,6 +263,7 @@ function showTab(name) {
 }
 tabs.reg[0].onclick = () => showTab("reg");
 tabs.mine[0].onclick = () => showTab("mine");
+if (location.hash === "#mine") showTab("mine");
 
 /* ---------- Registration ---------- */
 function collect() {
