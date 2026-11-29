@@ -137,8 +137,7 @@ const SECTIONS = [
   ]},
   { title: "Community, religion and language", fields: [
     T("religion", "Religion"),
-    T("community", "Community / caste"),
-    T("subSect", "Sub-sect"),
+    T("community", "Community"),
     T("gotra", "Gotra"),
     T("nakshatra", "Nakshatra"),
     T("rashi", "Rashi"),
@@ -148,8 +147,6 @@ const SECTIONS = [
   { title: "Personal", fields: [
     T("height", "Height", { placeholder: "e.g. 5ft 6in" }),
     S("dietary", "Dietary", ["", "Vegetarian", "Vegan", "Non-Vegetarian"]),
-    S("smokes", "Smokes", ["", "No", "Yes", "Occasionally"]),
-    S("drinks", "Drinks", ["", "No", "Yes", "Occasionally"]),
     S("maritalStatus", "Marital status", ["", "Never Married", "Divorced", "Widowed"]),
     { id: "horoscopeRequired", label: "Horoscope matching required", type: "checkbox" },
   ]},
@@ -167,22 +164,21 @@ const SECTIONS = [
     N("numBrothers", "Number of brothers", { min: 0 }),
     N("numSisters", "Number of sisters", { min: 0 }),
   ]},
-  { title: "About the candidate", fields: [
-    { id: "aboutMe", label: "About me / family description", type: "textarea", full: true },
+  { title: "About the candidate", note: "Important: your About me text is what other registered families see before any full profile is shared. Write a short description you are happy for them to read. Please do not include phone numbers, email addresses, addresses or family names. You can use the other sections of this form to add the detail you want shared once there is a mutual interest.", fields: [
+    { id: "aboutMe", label: "About me (other registered families see this)", type: "textarea", full: true },
     T("hobbies", "Hobbies and interests", { placeholder: "e.g. Music, cricket, travel, cooking", full: true }),
   ]},
   { title: "Partner preferences", fields: [
     N("preferredAgeMin", "Preferred age (minimum)", { min: 18, max: 80 }),
     N("preferredAgeMax", "Preferred age (maximum)", { min: 18, max: 80 }),
     T("preferredCommunity", "Community preference"),
-    S("preferredSmokes", "Partner smoking", ["", "Non-smoker only", "Occasional OK", "No preference"]),
-    S("preferredDrinks", "Partner drinking", ["", "Teetotaller only", "Occasional OK", "No preference"]),
   ]},
 ];
 
 function renderForm() {
   document.getElementById("formSections").innerHTML = SECTIONS.map(sec => `
     <h2 class="sec">${esc(sec.title)}</h2>
+    ${sec.note ? `<p class="note full" style="margin:-2px 0 8px">${esc(sec.note)}</p>` : ""}
     <div class="grid">
       ${sec.fields.map(f => {
         const req = f.required ? ' <span class="req">*</span>' : "";
@@ -195,7 +191,7 @@ function renderForm() {
         if (f.type === "select") {
           input = `<select id="f-${f.id}">${f.options.map(o => `<option value="${esc(o)}">${o === "" ? "—" : esc(o)}</option>`).join("")}</select>`;
         } else if (f.type === "textarea") {
-          input = `<textarea id="f-${f.id}" rows="4" maxlength="1000"></textarea>`;
+          input = `<textarea id="f-${f.id}" rows="4" maxlength="500"></textarea>`;
         } else {
           const attrs = [
             f.placeholder ? `placeholder="${esc(f.placeholder)}"` : "",
